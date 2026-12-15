@@ -1,0 +1,2569 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"
+    />
+    <meta name="theme-color" content="#0a1110" />
+    <title>PIXELMARSCH — Die letzte Diskette</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0a1110;
+        --shell: #0f1917;
+        --panel: #121e1b;
+        --line: #30423a;
+        --muted: #8b9d8c;
+        --ink: #e8eedb;
+        --mint: #c0ee89;
+        --mint2: #74ba69;
+        --amber: #ffb96e;
+        --rust: #dc7650;
+        --mono: "Lucida Console", Monaco, "Courier New", monospace;
+        --sans: "Trebuchet MS", Arial, sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background: var(--bg);
+        color: var(--ink);
+      }
+      body {
+        font-family: var(--sans);
+        background: radial-gradient(
+          ellipse at 50% -18%,
+          #243a2e 0,
+          #101b17 42%,
+          #080e0d 100%
+        );
+        padding: clamp(12px, 2.5vw, 32px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100svh;
+      }
+      button,
+      select {
+        font: inherit;
+      }
+      button {
+        color: inherit;
+      }
+      .app {
+        width: min(1180px, 100%);
+        margin: auto;
+      }
+      .masthead {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        margin: 0 2px 14px;
+      }
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+      }
+      .logo-mark {
+        position: relative;
+        display: block;
+        width: 34px;
+        height: 34px;
+        padding: 0;
+        cursor: pointer;
+        border: 2px solid var(--mint);
+        background: #14221a;
+        box-shadow:
+          inset 0 0 0 4px #0b120e,
+          0 0 18px #a5e77a20;
+      }
+      .logo-mark:before,
+      .logo-mark:after {
+        content: "";
+        position: absolute;
+        background: var(--mint);
+      }
+      .logo-mark:before {
+        width: 15px;
+        height: 4px;
+        left: 8px;
+        top: 7px;
+        box-shadow:
+          -5px 8px 0 -1px var(--amber),
+          7px 11px 0 -1px var(--mint2);
+      }
+      .logo-mark:after {
+        width: 4px;
+        height: 13px;
+        left: 14px;
+        top: 13px;
+        transform: rotate(36deg);
+      }
+      .brand-name {
+        font: 700 22px/1 var(--mono);
+        letter-spacing: 0.09em;
+        color: #edf4d9;
+      }
+      .brand-name span {
+        color: var(--mint);
+      }
+      .tagline {
+        margin-top: 5px;
+        color: #8b9c89;
+        font: 9px var(--mono);
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+      }
+      .machine-id {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #8b9c89;
+        font: 10px var(--mono);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+      .led {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--mint);
+        box-shadow: 0 0 11px #c0ee89a8;
+      }
+      .cabinet {
+        background: linear-gradient(180deg, #121d19, #0d1513);
+        border: 1px solid #435247;
+        box-shadow:
+          0 22px 70px #0009,
+          0 0 0 5px #0b1210,
+          0 0 0 6px #23312a;
+        overflow: hidden;
+      }
+      .topbar {
+        display: grid;
+        grid-template-columns: 1fr auto auto;
+        align-items: center;
+        gap: 22px;
+        padding: 13px 18px;
+        background: #121c18;
+        border-bottom: 1px solid #2d3e35;
+      }
+      .mission-name {
+        min-width: 0;
+      }
+      .chapter {
+        font: 9px var(--mono);
+        letter-spacing: 0.17em;
+        text-transform: uppercase;
+        color: var(--mint2);
+      }
+      .mission-title {
+        margin-top: 3px;
+        font: 700 15px var(--mono);
+        letter-spacing: 0.05em;
+        color: #eef2db;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .stats {
+        display: flex;
+        gap: 20px;
+        align-items: center;
+      }
+      .stat {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 54px;
+      }
+      .stat label {
+        font: 8px var(--mono);
+        letter-spacing: 0.14em;
+        color: #829185;
+        text-transform: uppercase;
+      }
+      .stat strong {
+        font: 700 16px var(--mono);
+        font-variant-numeric: tabular-nums;
+        color: #e5ecd8;
+      }
+      .stat strong em {
+        font-style: normal;
+        color: var(--mint);
+      }
+      .stat .quota {
+        color: var(--amber);
+      }
+      .timer {
+        color: #e8d584 !important;
+      }
+      .top-actions {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .frame {
+        position: relative;
+        background: #0a0f0d;
+        isolation: isolate;
+      }
+      .frame:before,
+      .frame:after {
+        content: "";
+        pointer-events: none;
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+      }
+      .frame:before {
+        background: repeating-linear-gradient(
+          0deg,
+          #d6f6d208 0px,
+          #d6f6d208 1px,
+          transparent 1px,
+          transparent 4px
+        );
+        opacity: 0.33;
+        mix-blend-mode: screen;
+      }
+      .frame:after {
+        background: radial-gradient(
+          ellipse at center,
+          transparent 56%,
+          #030605a6 100%
+        );
+        box-shadow: inset 0 0 46px #0009;
+      }
+      .screen-label,
+      .screen-coordinate {
+        position: absolute;
+        top: 10px;
+        z-index: 3;
+        color: #9db39a9e;
+        pointer-events: none;
+        font: 8px var(--mono);
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+      .screen-label {
+        left: 12px;
+      }
+      .screen-coordinate {
+        right: 12px;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 960/560;
+        image-rendering: pixelated;
+        touch-action: none;
+      }
+      .overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 4;
+        display: grid;
+        place-items: center;
+        text-align: center;
+        background: #09100edb;
+        backdrop-filter: blur(2px);
+        transition: opacity 0.2s;
+      }
+      .overlay.hidden {
+        opacity: 0;
+        pointer-events: none;
+      }
+      .overlay-card {
+        max-width: min(500px, 90%);
+        padding: 24px;
+      }
+      .overlay-kicker {
+        font: 10px var(--mono);
+        letter-spacing: 0.26em;
+        text-transform: uppercase;
+        color: var(--mint);
+        margin-bottom: 12px;
+      }
+      .overlay h1 {
+        margin: 0;
+        color: #f0f2dc;
+        font: 700 clamp(25px, 5vw, 46px)/1.03 var(--mono);
+        letter-spacing: 0.02em;
+        text-shadow: 0 0 25px #c0ee8929;
+      }
+      .overlay p {
+        max-width: 410px;
+        margin: 14px auto 19px;
+        color: #a6b5a2;
+        font: 12px/1.65 var(--mono);
+      }
+      .overlay button {
+        height: 42px;
+        padding: 0 23px;
+      }
+      .overlay-sub {
+        display: block;
+        margin-top: 12px;
+        color: #718174;
+        font: 8px var(--mono);
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+      }
+      .toolbar {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 12px;
+        padding: 13px 15px;
+        background: linear-gradient(180deg, #13201b, #111a17);
+        border-top: 1px solid #2a3b31;
+      }
+      .skills {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .section-label {
+        color: #809181;
+        font: 8px var(--mono);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        margin: 0 5px 0 0;
+        white-space: nowrap;
+      }
+      .skill {
+        position: relative;
+        min-width: 73px;
+        height: 45px;
+        padding: 5px 7px 4px 29px;
+        text-align: left;
+        border: 1px solid #35473b;
+        background: #17231c;
+        color: #b4c3ad;
+        border-radius: 2px;
+        font: 9px var(--mono);
+        letter-spacing: 0.03em;
+        cursor: pointer;
+        transition:
+          border-color 0.12s,
+          background 0.12s,
+          color 0.12s,
+          transform 0.12s;
+      }
+      .skill:hover {
+        background: #203126;
+        border-color: #708875;
+        color: #edf3d8;
+      }
+      .skill:active {
+        transform: translateY(1px);
+      }
+      .skill[aria-pressed="true"] {
+        border-color: var(--mint);
+        background: #243a28;
+        color: #eaffd2;
+        box-shadow: inset 0 0 0 1px #c0ee8923;
+      }
+      .skill:disabled {
+        opacity: 0.36;
+        cursor: not-allowed;
+        filter: grayscale(0.7);
+      }
+      .skill b {
+        position: absolute;
+        left: 6px;
+        top: 7px;
+        width: 17px;
+        height: 17px;
+        display: grid;
+        place-items: center;
+        border: 1px solid #536650;
+        color: var(--mint);
+        font: 10px var(--mono);
+      }
+      .skill small {
+        display: block;
+        margin-top: 4px;
+        color: #849783;
+        font: 8px var(--mono);
+      }
+      .skill[aria-pressed="true"] small {
+        color: #bdca9e;
+      }
+      .controls {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .btn {
+        height: 34px;
+        padding: 0 11px;
+        border: 1px solid #35473b;
+        background: #17231d;
+        color: #c4d0bd;
+        border-radius: 2px;
+        font: 9px var(--mono);
+        letter-spacing: 0.06em;
+        cursor: pointer;
+        transition:
+          background 0.15s,
+          border-color 0.15s,
+          color 0.15s;
+      }
+      .btn:hover {
+        border-color: #7f987c;
+        background: #213127;
+        color: #f2f5df;
+      }
+      .btn:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+      .btn.primary {
+        border-color: #8bb676;
+        background: #243524;
+        color: #dff4bf;
+      }
+      .btn.primary:hover {
+        background: #314a30;
+      }
+      .btn.active {
+        border-color: var(--amber);
+        color: var(--amber);
+      }
+      .btn.icon {
+        width: 35px;
+        padding: 0;
+        font-size: 13px;
+      }
+      .btn[aria-pressed="true"] {
+        border-color: #c0ee8988;
+        color: var(--mint);
+      }
+      .progress {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 15px;
+        border-top: 1px solid #27372f;
+        background: #0f1714;
+        color: #758779;
+        font: 8px var(--mono);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+      .chapters {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .chapter-pill {
+        padding: 5px 8px;
+        border: 1px solid #2b3b31;
+        color: #718274;
+      }
+      .chapter-pill.current {
+        border-color: #78996d;
+        color: var(--mint);
+      }
+      .chapter-pill.done {
+        color: #91a77b;
+        border-color: #4d6648;
+      }
+      .footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin: 13px 3px 0;
+        color: #748377;
+        font: 9px var(--mono);
+        letter-spacing: 0.07em;
+      }
+      .help {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        flex-wrap: wrap;
+      }
+      .key {
+        display: inline-grid;
+        place-items: center;
+        min-width: 20px;
+        height: 19px;
+        padding: 0 4px;
+        border: 1px solid #405247;
+        border-bottom-width: 2px;
+        background: #142019;
+        color: #d0ddc6;
+        border-radius: 2px;
+        font: 9px var(--mono);
+      }
+      .footnote {
+        text-align: right;
+        color: #829185;
+      }
+      .footnote b {
+        color: #b3c4a8;
+        font-weight: normal;
+      }
+      .toast {
+        position: absolute;
+        z-index: 5;
+        left: 50%;
+        bottom: 13px;
+        transform: translate(-50%, 10px);
+        opacity: 0;
+        pointer-events: none;
+        padding: 8px 11px;
+        border: 1px solid #5a7053;
+        background: #122019;
+        color: #e1f1cd;
+        font: 9px var(--mono);
+        letter-spacing: 0.08em;
+        white-space: nowrap;
+        transition:
+          opacity 0.18s,
+          transform 0.18s;
+      }
+      .toast.show {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+      button:focus-visible,
+      select:focus-visible {
+        outline: 2px solid var(--amber);
+        outline-offset: 2px;
+      }
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+      }
+      @media (max-width: 860px) {
+        .topbar {
+          grid-template-columns: 1fr auto;
+          gap: 12px;
+        }
+        .top-actions {
+          grid-column: 2;
+          grid-row: 1;
+        }
+        .stats {
+          grid-column: 1/-1;
+          grid-row: 2;
+          justify-content: flex-start;
+        }
+        .toolbar {
+          grid-template-columns: 1fr;
+        }
+        .controls {
+          justify-content: flex-start;
+        }
+        .skill {
+          min-width: 70px;
+        }
+        .skills {
+          gap: 5px;
+        }
+      }
+      @media (max-width: 560px) {
+        body {
+          padding: 10px;
+        }
+        .masthead {
+          margin-bottom: 11px;
+        }
+        .brand-name {
+          font-size: 18px;
+        }
+        .machine-id {
+          font-size: 8px;
+          letter-spacing: 0.06em;
+        }
+        .logo-mark {
+          width: 29px;
+          height: 29px;
+        }
+        .topbar {
+          padding: 10px 11px;
+        }
+        .mission-title {
+          font-size: 12px;
+        }
+        .stats {
+          gap: 12px;
+        }
+        .stat {
+          min-width: 46px;
+        }
+        .stat strong {
+          font-size: 14px;
+        }
+        .toolbar {
+          padding: 10px 9px;
+        }
+        .skills {
+          gap: 4px;
+        }
+        .section-label {
+          width: 100%;
+          margin-bottom: 3px;
+        }
+        .skill {
+          min-width: 64px;
+          height: 42px;
+          padding-left: 26px;
+          font-size: 8px;
+        }
+        .skill small {
+          font-size: 7px;
+        }
+        .controls {
+          gap: 5px;
+        }
+        .btn {
+          height: 32px;
+          padding: 0 8px;
+          font-size: 8px;
+        }
+        .progress {
+          padding: 9px 10px;
+        }
+        .chapter-pill {
+          padding: 4px 5px;
+          font-size: 7px;
+        }
+        .footer {
+          font-size: 7px;
+          align-items: flex-start;
+        }
+        .footnote {
+          max-width: 44%;
+          line-height: 1.6;
+        }
+        .screen-coordinate,
+        .screen-label {
+          font-size: 7px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *:before,
+        *:after {
+          scroll-behavior: auto !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <header class="masthead">
+        <div class="logo">
+          <button
+            class="logo-mark"
+            id="bootEgg"
+            type="button"
+            aria-label="Versteckter C64-Bootbildschirm"
+            title="Kleiner Boot-Knopf"
+          ></button>
+          <div>
+            <div class="brand-name">PIXEL<span>MARSCH</span></div>
+            <div class="tagline">
+              DIE LETZTE DISKETTE · 16-BIT RESCUE PUZZLER
+            </div>
+          </div>
+        </div>
+        <div class="machine-id">
+          <i class="led"></i><span>ARCADE UNIT / 1991—∞</span>
+        </div>
+      </header>
+      <section class="cabinet" aria-label="Pixelmarsch-Spielkonsole">
+        <header class="topbar">
+          <div class="mission-name">
+            <div class="chapter" id="chapterLabel">KAPITEL 01 · BOOTSEKTOR</div>
+            <div class="mission-title" id="missionTitle">
+              01 — DISKETTE EINLEGEN
+            </div>
+          </div>
+          <div class="stats" aria-live="polite">
+            <div class="stat">
+              <label>Gerettet</label
+              ><strong
+                ><em id="savedCount">00</em> /
+                <span id="totalCount">10</span></strong
+              >
+            </div>
+            <div class="stat">
+              <label>Quote</label
+              ><strong class="quota" id="quotaCount">08</strong>
+            </div>
+            <div class="stat">
+              <label>Verloren</label><strong id="lostCount">00</strong>
+            </div>
+            <div class="stat">
+              <label>Zeit</label
+              ><strong class="timer" id="timerCount">∞</strong>
+            </div>
+          </div>
+          <div class="top-actions">
+            <select
+              class="btn level-select"
+              id="levelSelect"
+              aria-label="Level auswählen"
+              title="Levelauswahl"
+            ></select>
+          </div>
+        </header>
+        <div class="frame" id="frame">
+          <span class="screen-label" id="screenLabel">BOOTSEKTOR · READY</span
+          ><span class="screen-coordinate" id="coordinate">X 000 / Y 000</span
+          ><canvas
+            id="screen"
+            width="960"
+            height="560"
+            aria-label="Pixelmarsch-Spielwelt"
+          ></canvas>
+          <div class="overlay" id="overlay">
+            <div class="overlay-card">
+              <div class="overlay-kicker" id="overlayKicker">
+                DISKETTE GEFUNDEN
+              </div>
+              <h1 id="overlayTitle">KLEINE<br />PIXEL. GROSSE<br />MISSION.</h1>
+              <p id="overlayText">
+                Sie marschieren los. Du musst ihnen nur noch den Weg zeigen.<br />Genug
+                retten — und niemand muss zurück in die Floppy.
+              </p>
+              <button class="btn primary" id="overlayButton">
+                MISSION STARTEN&nbsp; ↗</button
+              ><span class="overlay-sub" id="overlaySub"
+                >SKILL WÄHLEN · DANN EINEN PIXELMARSCHER ANKLICKEN</span
+              >
+            </div>
+          </div>
+          <div class="toast" id="toast" role="status"></div>
+        </div>
+        <div class="toolbar">
+          <div class="skills" id="skills">
+            <span class="section-label">FÄHIGKEITEN</span>
+          </div>
+          <div class="controls">
+            <button class="btn primary" id="startBtn">▶ START</button
+            ><button class="btn" id="pauseBtn" aria-label="Pause">
+              Ⅱ PAUSE</button
+            ><button class="btn" id="speedBtn" title="Spielgeschwindigkeit">
+              1× TEMPO</button
+            ><button
+              class="btn icon"
+              id="soundBtn"
+              aria-label="Soundeffekte umschalten"
+              aria-pressed="true"
+              title="Soundeffekte"
+            >
+              ♪</button
+            ><button
+              class="btn icon"
+              id="musicBtn"
+              aria-label="Musik umschalten"
+              aria-pressed="true"
+              title="Musik"
+            >
+              ♫</button
+            ><button
+              class="btn icon"
+              id="restartBtn"
+              aria-label="Level neu starten"
+              title="Level neu starten"
+            >
+              ↻</button
+            ><button class="btn" id="nextBtn" disabled>NÄCHSTES&nbsp; →</button>
+          </div>
+        </div>
+        <div class="progress">
+          <div class="chapters">
+            <span class="chapter-pill current" id="chapter1">01 BOOT</span
+            ><span class="chapter-pill" id="chapter2">02 AMIGA</span
+            ><span class="chapter-pill" id="chapter3">03 VGA</span>
+          </div>
+          <div>
+            FORTSCHRITT <span id="progressLabel">00 / 15</span>&nbsp; ·
+            &nbsp;<span id="saveStatus" role="status"
+              >SPEICHERSTATUS WIRD GEPRÜFT</span
+            >
+          </div>
+        </div>
+      </section>
+      <footer class="footer">
+        <div class="help">
+          <span>SKILL</span><kbd class="key">1–8</kbd><span>· AUSWÄHLEN</span
+          ><kbd class="key">KLICK</kbd><span>· ZUWEISEN</span
+          ><kbd class="key">SPACE</kbd><span>· PAUSE</span>
+        </div>
+        <div class="footnote">
+          MADE OF <b>PIXELS</b>, FRIENDSHIP &amp; FLOPPY DISKS
+        </div>
+      </footer>
+    </main>
+    <script>
+      (() => {
+        "use strict";
+        const canvas = document.getElementById("screen"),
+          ctx = canvas.getContext("2d", { alpha: false }),
+          W = 960,
+          H = 560,
+          T = 12,
+          COLS = W / T,
+          ROWS = Math.ceil(H / T),
+          $ = (id) => document.getElementById(id);
+        const terrainCanvas = document.createElement("canvas");
+        terrainCanvas.width = W;
+        terrainCanvas.height = H;
+        const terrainCtx = terrainCanvas.getContext("2d");
+        terrainCtx.imageSmoothingEnabled = false;
+        let terrainDirty = true;
+        // VISUELLE WELTEN UND LEVELDATEN
+        const palette = {
+          boot: {
+            sky: "#17231e",
+            far: "#27392b",
+            near: "#35432b",
+            dirt: "#465032",
+            top: "#8ca05a",
+            detail: "#293728",
+            accent: "#c6ee8b",
+            danger: "#e57b49",
+            water: "#417b80",
+            waterHi: "#9fdbb9",
+            label: "#c5d88d",
+            particle: "#c8ec89",
+          },
+          amiga: {
+            sky: "#172234",
+            far: "#252b54",
+            near: "#343b69",
+            dirt: "#55517d",
+            top: "#c3997a",
+            detail: "#373858",
+            accent: "#f4ce89",
+            danger: "#f1836c",
+            water: "#376d8d",
+            waterHi: "#8fd8db",
+            label: "#f1ce95",
+            particle: "#f7dd9a",
+          },
+          vga: {
+            sky: "#1d202c",
+            far: "#38334b",
+            near: "#54404b",
+            dirt: "#6d4d47",
+            top: "#d39465",
+            detail: "#45353c",
+            accent: "#ffbe69",
+            danger: "#e36e54",
+            water: "#426a7b",
+            waterHi: "#8fd3c1",
+            label: "#eac28b",
+            particle: "#f9bd65",
+          },
+        };
+        const skillsMeta = [
+          ["block", "STOPPER", "block"],
+          ["build", "BAUER", "build"],
+          ["bash", "BASHER", "bash"],
+          ["mine", "MINER", "mine"],
+          ["dig", "BUDDLER", "dig"],
+          ["climb", "KLETTERER", "climb"],
+          ["float", "FALLSCHIRM", "float"],
+          ["bomb", "BOMBER", "bomb"],
+        ];
+        const levels = [
+          {
+            name: "Diskette einlegen",
+            chapter: "BOOTSEKTOR",
+            world: "boot",
+            total: 10,
+            quota: 8,
+            time: 0,
+            interval: 0.58,
+            start: { x: 66 },
+            exit: { x: 890 },
+            terrain: [[0, 480, 960, 80]],
+            hazards: [],
+            skills: {},
+            hint: "Die Kleinen laufen von selbst. Heute ist der Weg frei — schau ihnen nach.",
+          },
+          {
+            name: "Lücke im Speicher",
+            chapter: "BOOTSEKTOR",
+            world: "boot",
+            total: 10,
+            quota: 8,
+            time: 100,
+            interval: 0.65,
+            start: { x: 66 },
+            exit: { x: 888 },
+            terrain: [
+              [0, 480, 396, 80],
+              [540, 480, 420, 80],
+            ],
+            hazards: [{ x: 396, w: 144, y: 510, type: "water" }],
+            skills: { build: 6 },
+            hint: "Eine Lücke! Wähle BAUER, dann klicke einen Marscher vor der Kante.",
+          },
+          {
+            name: "Die graue Wand",
+            chapter: "BOOTSEKTOR",
+            world: "boot",
+            total: 12,
+            quota: 9,
+            time: 110,
+            interval: 0.6,
+            start: { x: 66 },
+            exit: { x: 888 },
+            terrain: [
+              [0, 480, 960, 80],
+              [360, 348, 48, 132],
+            ],
+            hazards: [],
+            skills: { bash: 8, build: 2 },
+            hint: "Die Wand steht im Weg. Der BASHER gräbt sich geradeaus hindurch.",
+          },
+          {
+            name: "Oben ist auch Ausgang",
+            chapter: "BOOTSEKTOR",
+            world: "boot",
+            total: 12,
+            quota: 9,
+            time: 130,
+            interval: 0.58,
+            start: { x: 66 },
+            exit: { x: 500, y: 360 },
+            terrain: [
+              [0, 480, 300, 80],
+              [300, 360, 240, 200],
+              [540, 480, 420, 80],
+            ],
+            hazards: [],
+            skills: { climb: 12 },
+            hint: "Gib KLETTERERN die Fähigkeit, bevor sie die Wand erreichen. Der Ausgang wartet oben.",
+          },
+          {
+            name: "Das Amt für alberne Laufwege",
+            chapter: "BOOTSEKTOR",
+            world: "boot",
+            total: 14,
+            quota: 10,
+            time: 140,
+            interval: 0.52,
+            start: { x: 66 },
+            exit: { x: 887 },
+            terrain: [
+              [0, 480, 960, 80],
+              [288, 360, 36, 120],
+              [516, 312, 36, 168],
+              [720, 396, 36, 84],
+            ],
+            hazards: [],
+            skills: { bash: 7, build: 7, dig: 3 },
+            hint: "Formular 8-BIT/38 fehlt. Drei BASHER lochen die drei Zuständigkeitswände.",
+          },
+          {
+            name: "Kristallhöhle",
+            chapter: "KRISTALLHÖHLEN",
+            world: "amiga",
+            total: 12,
+            quota: 9,
+            time: 140,
+            interval: 0.6,
+            start: { x: 66 },
+            exit: { x: 892 },
+            terrain: [
+              [0, 480, 252, 80],
+              [252, 408, 216, 152],
+              [468, 480, 96, 80],
+              [564, 372, 180, 188],
+              [744, 480, 216, 80],
+            ],
+            hazards: [],
+            skills: { climb: 12 },
+            hint: "Gib KLETTERERN vor der ersten Wand die Fähigkeit. Sie behalten sie für beide Klippen.",
+          },
+          {
+            name: "Schacht 64",
+            chapter: "KRISTALLHÖHLEN",
+            world: "amiga",
+            total: 14,
+            quota: 10,
+            time: 150,
+            interval: 0.55,
+            start: { x: 66 },
+            exit: { x: 887, y: 432 },
+            terrain: [
+              [0, 420, 360, 140],
+              [360, 468, 96, 92],
+              [456, 432, 504, 128],
+            ],
+            hazards: [{ x: 360, w: 96, y: 516, type: "water" }],
+            skills: { dig: 5, float: 4, build: 4 },
+            hint: "Im Schacht landen, dann einen BAUER losschicken. Zwei Stufen. Der Aufzug ist in Wartung.",
+          },
+          {
+            name: "Blaue Abkürzung",
+            chapter: "KRISTALLHÖHLEN",
+            world: "amiga",
+            total: 14,
+            quota: 10,
+            time: 155,
+            interval: 0.54,
+            start: { x: 66 },
+            exit: { x: 888 },
+            terrain: [
+              [0, 480, 264, 80],
+              [408, 480, 156, 80],
+              [708, 480, 252, 80],
+            ],
+            hazards: [
+              { x: 264, w: 144, y: 510, type: "water" },
+              { x: 564, w: 144, y: 510, type: "water" },
+            ],
+            skills: { build: 18, climb: 3 },
+            hint: "Zwei Lücken. Der BAUER baut, solange du ihn lässt. Jeder Skill ist kostbar.",
+          },
+          {
+            name: "Der krumme Gang",
+            chapter: "KRISTALLHÖHLEN",
+            world: "amiga",
+            total: 14,
+            quota: 10,
+            time: 170,
+            interval: 0.5,
+            start: { x: 66 },
+            exit: { x: 890 },
+            terrain: [
+              [0, 480, 960, 80],
+              [252, 360, 48, 120],
+              [468, 300, 48, 180],
+              [684, 360, 48, 120],
+            ],
+            hazards: [],
+            skills: { bash: 6, mine: 5, build: 5 },
+            hint: "Der MINER gräbt schräg nach unten. Der BASHER nimmt die Wand auf Augenhöhe.",
+          },
+          {
+            name: "Luftpost",
+            chapter: "KRISTALLHÖHLEN",
+            world: "amiga",
+            total: 14,
+            quota: 10,
+            time: 165,
+            interval: 0.55,
+            start: { x: 66 },
+            exit: { x: 888, y: 504 },
+            terrain: [
+              [0, 360, 228, 200],
+              [228, 504, 732, 56],
+            ],
+            hazards: [],
+            skills: { float: 12 },
+            hint: "Die Landezone liegt viel zu tief. Zwölf FALLSCHIRME sind da; bitte nicht alle zusammen verpassen.",
+          },
+          {
+            name: "Ein bisschen Sprengkraft",
+            chapter: "VGA-RUINEN",
+            world: "vga",
+            total: 16,
+            quota: 12,
+            time: 180,
+            interval: 0.48,
+            start: { x: 66 },
+            exit: { x: 890 },
+            terrain: [
+              [0, 480, 960, 80],
+              [324, 348, 36, 132],
+              [600, 312, 36, 168],
+            ],
+            hazards: [],
+            skills: { bomb: 5, bash: 5, build: 6 },
+            hint: "BOMBER räumen einen Kreis frei — und verabschieden sich dabei selbst. Nicht direkt am Abgrund.",
+          },
+          {
+            name: "Floppy-Labyrinth",
+            chapter: "VGA-RUINEN",
+            world: "vga",
+            total: 16,
+            quota: 12,
+            time: 195,
+            interval: 0.46,
+            start: { x: 66 },
+            exit: { x: 890 },
+            terrain: [
+              [0, 480, 960, 80],
+              [180, 372, 36, 108],
+              [348, 324, 36, 156],
+              [516, 372, 36, 108],
+              [684, 300, 36, 180],
+              [828, 396, 36, 84],
+            ],
+            hazards: [],
+            skills: { bash: 8, mine: 6, build: 8, dig: 4 },
+            hint: "Fünf Wände, wenig Platz. Der MINER kann unter einem Hindernis durchtauchen.",
+          },
+          {
+            name: "Der lange Fall",
+            chapter: "VGA-RUINEN",
+            world: "vga",
+            total: 16,
+            quota: 12,
+            time: 185,
+            interval: 0.47,
+            start: { x: 66 },
+            exit: { x: 890, y: 492 },
+            terrain: [
+              [0, 348, 264, 212],
+              [264, 492, 696, 68],
+            ],
+            hazards: [],
+            skills: { float: 12 },
+            hint: "Eine letzte hohe Kante. Gib zwölf Marschern rechtzeitig FALLSCHIRME — dann überstehen sie den langen Fall.",
+          },
+          {
+            name: "Alle acht Werkzeuge",
+            chapter: "VGA-RUINEN",
+            world: "vga",
+            total: 18,
+            quota: 14,
+            time: 210,
+            interval: 0.44,
+            start: { x: 66 },
+            exit: { x: 890 },
+            terrain: [
+              [0, 480, 960, 80],
+              [204, 360, 36, 120],
+              [372, 312, 36, 168],
+              [540, 360, 36, 120],
+              [708, 312, 36, 168],
+            ],
+            hazards: [],
+            skills: {
+              block: 3,
+              build: 10,
+              bash: 7,
+              mine: 5,
+              dig: 4,
+              climb: 4,
+              float: 4,
+              bomb: 2,
+            },
+            hint: "Der letzte Auftrag: alles, was du gelernt hast. Du musst nicht jeden Skill verbrauchen.",
+          },
+          {
+            name: "BOOT: RETTUNG",
+            chapter: "VGA-RUINEN",
+            world: "vga",
+            total: 20,
+            quota: 16,
+            time: 230,
+            interval: 0.42,
+            start: { x: 66 },
+            exit: { x: 892 },
+            terrain: [
+              [0, 480, 204, 80],
+              [204, 468, 120, 92],
+              [324, 480, 120, 80],
+              [444, 348, 120, 212],
+              [564, 468, 120, 92],
+              [684, 420, 120, 140],
+              [804, 468, 156, 92],
+            ],
+            hazards: [
+              { x: 324, w: 120, y: 516, type: "water" },
+              { x: 564, w: 120, y: 516, type: "water" },
+            ],
+            skills: {
+              block: 3,
+              build: 16,
+              bash: 7,
+              mine: 6,
+              dig: 5,
+              climb: 6,
+              float: 8,
+              bomb: 3,
+            },
+            builderSteps: 10,
+            hint: "Drei Rampen, zwei Kletterer reichen nicht. BAUER vor den Klippen einsetzen — diesmal bitte mit Anlauf.",
+          },
+        ];
+        const skillButtons = {};
+        for (const [i, [id, label]] of skillsMeta.entries()) {
+          const b = document.createElement("button");
+          b.className = "skill";
+          b.type = "button";
+          b.dataset.skill = id;
+          b.setAttribute("aria-pressed", "false");
+          b.title = `${i + 1}: ${label}`;
+          b.innerHTML = `<b>${i + 1}</b>${label}<small id="count-${id}">0 übrig</small>`;
+          $("skills").appendChild(b);
+          skillButtons[id] = b;
+        }
+        const UI = {
+          chapter: $("chapterLabel"),
+          title: $("missionTitle"),
+          saved: $("savedCount"),
+          total: $("totalCount"),
+          quota: $("quotaCount"),
+          lost: $("lostCount"),
+          timer: $("timerCount"),
+          levelSelect: $("levelSelect"),
+          screenLabel: $("screenLabel"),
+          coordinate: $("coordinate"),
+          overlay: $("overlay"),
+          ovKicker: $("overlayKicker"),
+          ovTitle: $("overlayTitle"),
+          ovText: $("overlayText"),
+          ovButton: $("overlayButton"),
+          ovSub: $("overlaySub"),
+          start: $("startBtn"),
+          pause: $("pauseBtn"),
+          speed: $("speedBtn"),
+          sound: $("soundBtn"),
+          music: $("musicBtn"),
+          restart: $("restartBtn"),
+          next: $("nextBtn"),
+          toast: $("toast"),
+        };
+        const PHASE = Object.freeze({
+          READY: "ready",
+          RUNNING: "running",
+          PAUSED: "paused",
+          WON: "won",
+          LOST: "lost",
+        });
+        let storageState = "unknown",
+          protectSave = false;
+        let levelIndex = 0,
+          progress = loadProgress(),
+          world = null,
+          units = [],
+          particles = [],
+          selectedSkill = null,
+          phase = PHASE.READY,
+          spawned = 0,
+          saved = 0,
+          lost = 0,
+          elapsed = 0,
+          clock = 0,
+          spawnClock = 0,
+          uiClock = 0,
+          speedMode = 1,
+          soundOn = true,
+          musicOn = true,
+          audio = null,
+          musicTimer = 0,
+          musicStep = 0,
+          lastFrame = 0,
+          shake = 0,
+          toastTimer = 0,
+          bootClicks = 0,
+          bootClickTimer = 0,
+          secretDigits = "",
+          skillLeft = {},
+          tint;
+        function setPhase(next) {
+          if (!Object.values(PHASE).includes(next))
+            throw new Error("Unbekannter Spielzustand: " + next);
+          phase = next;
+        }
+        const random = (a, b) => a + Math.random() * (b - a),
+          clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+        // SPIELSTAND UND PERSISTENZ
+        function showStorageStatus() {
+          const messages = {
+            unknown: "NOCH NICHT GESPEICHERT",
+            saved: "LOKAL GESPEICHERT",
+            error: "SPEICHERN NICHT MÖGLICH",
+            invalid: "SPIELSTAND UNGÜLTIG · ORIGINAL GESCHÜTZT",
+          };
+          const el = $("saveStatus");
+          el.textContent = messages[storageState];
+          el.style.color =
+            storageState === "error" || storageState === "invalid"
+              ? "#ffb96e"
+              : "";
+        }
+        function loadProgress() {
+          const initial = { unlocked: 1, done: [] };
+          try {
+            const raw = localStorage.getItem("pixelmarsch-save");
+            if (raw === null) return initial;
+            const data = JSON.parse(raw);
+            if (
+              !data ||
+              !Number.isInteger(data.unlocked) ||
+              data.unlocked < 1 ||
+              data.unlocked > levels.length ||
+              !Array.isArray(data.done) ||
+              data.done.some(
+                (n) => !Number.isInteger(n) || n < 0 || n >= levels.length,
+              ) ||
+              new Set(data.done).size !== data.done.length
+            )
+              throw new Error("invalid save");
+            storageState = "saved";
+            return data;
+          } catch (e) {
+            storageState =
+              e instanceof SyntaxError || e.message === "invalid save"
+                ? "invalid"
+                : "error";
+            protectSave = storageState === "invalid";
+            return initial;
+          }
+        }
+        function saveProgress() {
+          if (protectSave) {
+            showStorageStatus();
+            return false;
+          }
+          try {
+            localStorage.setItem("pixelmarsch-save", JSON.stringify(progress));
+            storageState = "saved";
+            showStorageStatus();
+            return true;
+          } catch (_) {
+            storageState = "error";
+            showStorageStatus();
+            return false;
+          }
+        }
+        function showToast(text) {
+          UI.toast.textContent = text;
+          UI.toast.classList.add("show");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(
+            () => UI.toast.classList.remove("show"),
+            1450,
+          );
+        }
+        function setOverlay(show, kicker, title, text, button, sub) {
+          UI.overlay.classList.toggle("hidden", !show);
+          if (kicker) UI.ovKicker.textContent = kicker;
+          if (title) UI.ovTitle.innerHTML = title;
+          if (text) UI.ovText.innerHTML = text;
+          if (button) UI.ovButton.textContent = button;
+          if (sub) UI.ovSub.textContent = sub;
+        }
+        // AUDIO: UNABHÄNGIGE MUSIK- UND EFFEKTKANÄLE
+        function unlockAudio() {
+          if (!soundOn && !musicOn) return;
+          if (!audio) {
+            try {
+              audio = new (window.AudioContext || window.webkitAudioContext)();
+            } catch (_) {
+              return;
+            }
+          }
+          if (audio.state === "suspended") audio.resume();
+          if (phase === PHASE.RUNNING && musicOn && !musicTimer) startMusic();
+        }
+        function tone(
+          freq,
+          duration = 0.08,
+          wave = "square",
+          vol = 0.035,
+          when = 0,
+          bus = "sfx",
+        ) {
+          if (bus === "music" ? !musicOn : !soundOn) return;
+          unlockAudio();
+          if (!audio) return;
+          const t = audio.currentTime + when,
+            o = audio.createOscillator(),
+            g = audio.createGain();
+          o.type = wave;
+          o.frequency.setValueAtTime(freq, t);
+          g.gain.setValueAtTime(vol, t);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+          o.connect(g);
+          g.connect(audio.destination);
+          o.start(t);
+          o.stop(t + duration + 0.01);
+        }
+        const midi = (n) => 440 * Math.pow(2, (n - 69) / 12);
+        function startMusic() {
+          if (!audio || !musicOn || musicTimer) return;
+          const tracks = {
+            boot: {
+              tempo: 172,
+              lead: [
+                60,
+                null,
+                67,
+                72,
+                67,
+                null,
+                64,
+                67,
+                55,
+                null,
+                60,
+                64,
+                67,
+                72,
+                67,
+                null,
+              ],
+              bass: [36, 36, 43, 43, 31, 31, 38, 38],
+              chord: [60, 60, 67, 67, 55, 55, 62, 62],
+            },
+            amiga: {
+              tempo: 150,
+              lead: [
+                67,
+                71,
+                74,
+                79,
+                74,
+                71,
+                67,
+                null,
+                65,
+                69,
+                72,
+                77,
+                72,
+                69,
+                65,
+                null,
+              ],
+              bass: [43, 43, 38, 38, 41, 41, 36, 36],
+              chord: [67, 67, 62, 62, 65, 65, 60, 60],
+            },
+            vga: {
+              tempo: 162,
+              lead: [
+                57,
+                null,
+                64,
+                69,
+                64,
+                null,
+                62,
+                64,
+                53,
+                null,
+                60,
+                65,
+                69,
+                65,
+                60,
+                null,
+              ],
+              bass: [33, 33, 40, 40, 29, 29, 36, 36],
+              chord: [57, 57, 64, 64, 53, 53, 60, 60],
+            },
+          };
+          musicTimer = setInterval(
+            () => {
+              if (!audio || !musicOn || phase !== PHASE.RUNNING) return;
+              const track = tracks[levels[levelIndex].world],
+                i = musicStep % 16,
+                n = track.lead[i];
+              if (n !== null) tone(midi(n), 0.115, "square", 0.012, 0, "music");
+              if (i % 4 === 0) {
+                const q = (i / 2) % 8,
+                  b = track.bass[q],
+                  c = track.chord[q];
+                tone(midi(b), 0.2, "triangle", 0.024, 0, "music");
+                tone(midi(c + 7), 0.105, "square", 0.006, 0.015, "music");
+              }
+              if (i % 2 === 1) tone(1760, 0.022, "square", 0.003, 0, "music");
+              musicStep++;
+            },
+            trackTempo(tracks, levels[levelIndex].world),
+          );
+        }
+        function trackTempo(tracks, world) {
+          return tracks[world].tempo;
+        }
+        function stopMusic() {
+          clearInterval(musicTimer);
+          musicTimer = 0;
+        }
+        function playSfx(kind) {
+          if (!soundOn) return;
+          const sounds = {
+            start: [
+              [660, 0.07],
+              [880, 0.1],
+            ],
+            select: [[520, 0.04]],
+            build: [
+              [420, 0.045],
+              [620, 0.05],
+            ],
+            bash: [
+              [180, 0.055],
+              [140, 0.04],
+            ],
+            dig: [
+              [210, 0.06],
+              [170, 0.06],
+            ],
+            mine: [
+              [260, 0.05],
+              [210, 0.08],
+            ],
+            climb: [
+              [370, 0.06],
+              [554, 0.1],
+            ],
+            float: [
+              [784, 0.07],
+              [1047, 0.12],
+            ],
+            rescue: [
+              [740, 0.07],
+              [990, 0.12],
+            ],
+            fall: [[260, 0.2]],
+            bomb: [[120, 0.26]],
+            win: [
+              [523, 0.12],
+              [659, 0.12],
+              [784, 0.24],
+            ],
+            lose: [
+              [330, 0.14],
+              [246, 0.3],
+            ],
+            block: [[380, 0.09]],
+          };
+          for (const [i, [f, d]] of (sounds[kind] || []).entries())
+            tone(
+              f,
+              d,
+              kind === "bomb" ? "sawtooth" : "square",
+              kind === "rescue" || kind === "win" ? 0.035 : 0.025,
+              i * 0.07,
+            );
+        }
+        // LEVEL, SPIELZUSTAND UND TERRAIN
+        function makeWorld() {
+          stopMusic();
+          const lvl = levels[levelIndex];
+          tint = palette[lvl.world];
+          world = new Uint8Array(COLS * ROWS);
+          for (const [x, y, w, h] of lvl.terrain) fillTerrain(x, y, w, h, 1);
+          units = [];
+          particles = [];
+          spawned = saved = lost = elapsed = clock = spawnClock = uiClock = 0;
+          musicStep = 0;
+          skillLeft = {};
+          for (const [id] of skillsMeta) skillLeft[id] = lvl.skills[id] || 0;
+          setPhase(PHASE.READY);
+          selectedSkill = null;
+          speedMode = 1;
+          shake = 0;
+          refreshUI();
+          setOverlay(
+            true,
+            "DISKETTE GEFUNDEN",
+            `KLEINE<br>PIXEL. GROSSE<br>MISSION.`,
+            `${lvl.hint}<br><br><span style="color:${tint.accent}">ZIEL: ${lvl.quota} VON ${lvl.total} RETTEN.</span>`,
+            "MISSION STARTEN  ↗",
+            "SKILL WÄHLEN · DANN EINEN PIXELMARSCHER ANKLICKEN",
+          );
+          UI.start.textContent = "▶ START";
+          UI.pause.textContent = "Ⅱ PAUSE";
+          UI.next.disabled = true;
+        }
+        function fillTerrain(x, y, w, h, value) {
+          const x0 = clamp(Math.floor(x / T), 0, COLS),
+            x1 = clamp(Math.ceil((x + w) / T), 0, COLS),
+            y0 = clamp(Math.floor(y / T), 0, ROWS),
+            y1 = clamp(Math.ceil((y + h) / T), 0, ROWS);
+          for (let gy = y0; gy < y1; gy++)
+            for (let gx = x0; gx < x1; gx++) world[gy * COLS + gx] = value;
+          terrainDirty = true;
+        }
+        function solid(x, y) {
+          const gx = Math.floor(x / T),
+            gy = Math.floor(y / T);
+          return (
+            gx >= 0 &&
+            gx < COLS &&
+            gy >= 0 &&
+            gy < ROWS &&
+            world[gy * COLS + gx] === 1
+          );
+        }
+        function clearAt(x, y) {
+          const gx = Math.floor(x / T),
+            gy = Math.floor(y / T);
+          if (
+            gx >= 0 &&
+            gx < COLS &&
+            gy >= 0 &&
+            gy < ROWS &&
+            world[gy * COLS + gx]
+          ) {
+            world[gy * COLS + gx] = 0;
+            terrainDirty = true;
+          }
+        }
+        function addTile(x, y) {
+          const gx = Math.floor(x / T),
+            gy = Math.floor(y / T);
+          if (
+            gx >= 0 &&
+            gx < COLS &&
+            gy >= 0 &&
+            gy < ROWS &&
+            !world[gy * COLS + gx]
+          ) {
+            world[gy * COLS + gx] = 1;
+            terrainDirty = true;
+          }
+        }
+        function loadLevel(idx) {
+          if (idx < 0 || idx >= levels.length) return;
+          if (idx + 1 > progress.unlocked) {
+            showToast("DIE NÄCHSTE DISKETTE IST NOCH VERSIEGELT");
+            return;
+          }
+          levelIndex = idx;
+          makeWorld();
+          updateProgress();
+        }
+        function refreshUI() {
+          const l = levels[levelIndex];
+          UI.chapter.textContent = `KAPITEL ${String(Math.floor(levelIndex / 5) + 1).padStart(2, "0")} · ${l.chapter}`;
+          UI.title.textContent = `${String(levelIndex + 1).padStart(2, "0")} — ${l.name.toLocaleUpperCase("de-DE")}`;
+          UI.saved.textContent = String(saved).padStart(2, "0");
+          UI.total.textContent = String(l.total).padStart(2, "0");
+          UI.quota.textContent = String(l.quota).padStart(2, "0");
+          UI.lost.textContent = String(lost).padStart(2, "0");
+          UI.timer.textContent = l.time
+            ? formatTime(Math.max(0, l.time - elapsed))
+            : "∞";
+          const marker = units.find(
+              (u) => u.state !== "dead" && u.state !== "saved",
+            ),
+            markerX = Math.round(marker?.x ?? l.start.x),
+            markerY = Math.round(marker?.y ?? groundAt(l.start.x, 0, H) ?? 480),
+            coordinateText = `X ${String(markerX).padStart(3, "0")} / Y ${String(markerY).padStart(3, "0")}`;
+          if (UI.coordinate.textContent !== coordinateText)
+            UI.coordinate.textContent = coordinateText;
+          UI.levelSelect.value = String(levelIndex);
+          UI.screenLabel.textContent = `${l.chapter} · ${phase === PHASE.RUNNING ? "LIVE" : phase === PHASE.PAUSED ? "PAUSE" : phase === PHASE.WON ? "COMPLETE" : phase === PHASE.LOST ? "SIGNAL LOST" : "READY"}`;
+          UI.speed.textContent = `${speedMode}× TEMPO`;
+          UI.speed.classList.toggle("active", speedMode > 1);
+          for (const [id, b] of Object.entries(skillButtons)) {
+            const n = skillLeft[id] || 0;
+            $(`count-${id}`).textContent = `${n} übrig`;
+            b.disabled =
+              n <= 0 ||
+              phase === "over" ||
+              phase === PHASE.WON ||
+              phase === PHASE.LOST;
+            b.setAttribute("aria-pressed", String(selectedSkill === id));
+          }
+          updateProgress();
+        }
+        function formatTime(s) {
+          const n = Math.ceil(s);
+          return `${String(Math.floor(n / 60)).padStart(2, "0")}:${String(n % 60).padStart(2, "0")}`;
+        }
+        function initLevelSelector() {
+          UI.levelSelect.innerHTML = levels
+            .map(
+              (l, i) =>
+                `<option value="${i}" ${i >= progress.unlocked ? "disabled" : ""}>${String(i + 1).padStart(2, "0")} · ${l.name.toLocaleUpperCase("de-DE")}</option>`,
+            )
+            .join("");
+          UI.levelSelect.value = String(levelIndex);
+        }
+        function updateProgress() {
+          const done = progress.done || [];
+          $("progressLabel").textContent =
+            `${String(done.length).padStart(2, "0")} / 15`;
+          for (let i = 1; i <= 3; i++) {
+            const el = $(`chapter${i}`),
+              count = done.filter((n) => n >= (i - 1) * 5 && n < i * 5).length;
+            el.classList.toggle(
+              "current",
+              Math.ceil((levelIndex + 1) / 5) === i,
+            );
+            el.classList.toggle("done", count === 5);
+          }
+          for (let i = 0; i < UI.levelSelect.options.length; i++)
+            UI.levelSelect.options[i].disabled = i >= progress.unlocked;
+          UI.levelSelect.value = String(levelIndex);
+          UI.next.disabled = !(
+            phase === PHASE.WON && levelIndex < levels.length - 1
+          );
+        }
+        function start() {
+          if (phase === PHASE.RUNNING) return;
+          if (phase === PHASE.WON || phase === PHASE.LOST) return;
+          unlockAudio();
+          setPhase(PHASE.RUNNING);
+          unlockAudio();
+          lastFrame = performance.now();
+          setOverlay(false);
+          UI.start.textContent = "▶ LÄUFT";
+          playSfx("start");
+          refreshUI();
+        }
+        function pause() {
+          if (phase === PHASE.RUNNING) {
+            setPhase(PHASE.PAUSED);
+            setOverlay(
+              true,
+              "SYSTEM HALT",
+              `KURZ<br>DURCHATMEN.`,
+              `Die Pixel warten. Das Floppy-Laufwerk auch.`,
+              "WEITER  ↗",
+              "LEERTASTE ODER BUTTON ZUM FORTSETZEN",
+            );
+            UI.start.textContent = "▶ WEITER";
+            stopMusic();
+          } else if (phase === PHASE.PAUSED) {
+            setPhase(PHASE.RUNNING);
+            setOverlay(false);
+            UI.start.textContent = "▶ LÄUFT";
+            unlockAudio();
+          }
+          refreshUI();
+        }
+        function endLevel(won) {
+          setPhase(won ? PHASE.WON : PHASE.LOST);
+          stopMusic();
+          if (won) {
+            playSfx("win");
+            if (!progress.done.includes(levelIndex))
+              progress.done.push(levelIndex);
+            progress.unlocked = Math.max(
+              progress.unlocked,
+              Math.min(levels.length, levelIndex + 2),
+            );
+            saveProgress();
+            setOverlay(
+              true,
+              levelIndex === levels.length - 1
+                ? "KAMPAGNE ABGESCHLOSSEN"
+                : "MISSION ERFOLGREICH",
+              levelIndex === levels.length - 1
+                ? `DIE LETZTE<br>DISKETTE LEBT!`
+                : `DISKETTE<br>GERETTET!`,
+              levelIndex === levels.length - 1
+                ? `${saved} von ${levels[levelIndex].total} Pixeln haben den letzten Weg geschafft.<br>Von BASIC über Amiga bis VGA — der Antrag auf Feierabend wurde genehmigt.`
+                : `${saved} von ${levels[levelIndex].total} Pixeln sind durchgekommen.<br><span style="color:${tint.accent}">Rettungsquote erreicht: ${levels[levelIndex].quota}.</span>`,
+              "NOCH EINMAL  ↻",
+              levelIndex === levels.length - 1
+                ? "LETZTE MISSION ABGESCHLOSSEN"
+                : "NÄCHSTES LEVEL UNTEN RECHTS FREIGESCHALTET",
+            );
+            UI.start.textContent = "↻ NOCH EINMAL";
+            UI.next.disabled = levelIndex >= levels.length - 1;
+            showToast(
+              levelIndex === 4
+                ? "ANTRAG 8-BIT/38 GENEHMIGT. DER UMWEG IST OFFIZIELL."
+                : levelIndex === 10
+                  ? "SPRENGUNG GENEHMIGT. DER ANTRAG WAR UNLESERLICH."
+                  : levelIndex === 14
+                    ? "ALLE ZURÜCK IM BOOTSEKTOR. DER AUSGANG WAR DIREKT NEBENAN."
+                    : storageState === "saved"
+                      ? "MISSION COMPLETE · PROGRESS GESPEICHERT"
+                      : "MISSION COMPLETE · SPIELSTAND NICHT GESPEICHERT",
+            );
+          } else {
+            playSfx("lose");
+            setOverlay(
+              true,
+              "SIGNAL VERLOREN",
+              `ZU WENIGE<br>PIXEL ÜBRIG.`,
+              `Gerettet: ${saved} / ${levels[levelIndex].quota} benötigt. Ein neuer Versuch ist nur einen Klick entfernt.`,
+              "NOCH EINMAL  ↻",
+              "TIPP: SPACE PAUSIERT · R STARTET DAS LEVEL NEU",
+            );
+            UI.start.textContent = "↻ NOCH EINMAL";
+          }
+          refreshUI();
+        }
+        function spawn() {
+          const l = levels[levelIndex];
+          if (spawned >= l.total) return;
+          const u = {
+            id: spawned,
+            x: l.start.x,
+            y: groundAt(l.start.x, 0, H) ?? 480,
+            dir: 1,
+            vy: 0,
+            fall: 0,
+            state: "walk",
+            skill: null,
+            climber: false,
+            floater: false,
+            bomb: 0,
+            buildLeft: 0,
+            anim: 0,
+            seed: Math.random() * 6.28,
+          };
+          units.push(u);
+          spawned++;
+          spawnClock = 0;
+        }
+        function groundAt(x, fromY, maxDrop = 120) {
+          for (
+            let y = Math.max(0, Math.floor(fromY - 32));
+            y < Math.min(H, fromY + maxDrop);
+            y += 3
+          ) {
+            if (solid(x, y) && !solid(x, y - 4)) return y;
+          }
+          return null;
+        }
+        function surfaceBetween(x, fromY, toY) {
+          for (
+            let y = Math.max(0, Math.floor(fromY - 2));
+            y <= Math.min(H, toY + 3);
+            y += 2
+          )
+            if (solid(x, y) && !solid(x, y - 4)) return y;
+          return null;
+        }
+        function nearbyBlock(u) {
+          return units.find(
+            (o) =>
+              o !== u &&
+              o.state === "block" &&
+              Math.abs(o.x - u.x) < 14 &&
+              Math.abs(o.y - u.y) < 19,
+          );
+        }
+        function findNearest(x, y) {
+          let nearest = null,
+            dist = Infinity;
+          for (const u of units) {
+            if (u.state === "dead" || u.state === "saved") continue;
+            const d = Math.hypot(u.x - x, u.y - 10 - y);
+            if (d < dist && d < 45) {
+              nearest = u;
+              dist = d;
+            }
+          }
+          return nearest;
+        }
+        // Ability activation is separate from movement and termination.
+        const skillActions = {
+          block(u) { u.state = "block"; u.vy = 0; },
+          build(u) { u.state = "build"; u.buildLeft = levels[levelIndex].builderSteps || 8; u.buildClock = 0; },
+          bash(u) { u.state = "bash"; },
+          mine(u) { u.state = "mine"; },
+          dig(u) { u.state = "dig"; },
+          climb(u) { u.climber = true; },
+          float(u) { u.floater = true; },
+          bomb(u) { u.bomb = 1.25; u.state = "walk"; },
+        };
+        function assignSkill(u, id) {
+          if (
+            !u ||
+            !Object.hasOwn(skillLeft, id) ||
+            skillLeft[id] <= 0 ||
+            u.state === "dead" ||
+            u.state === "saved"
+          )
+            return false;
+          if (
+            (id === "climb" && u.climber) ||
+            (id === "float" && u.floater) ||
+            (id === "bomb" && u.bomb > 0) ||
+            u.state === id
+          ) {
+            showToast("DIESE FÄHIGKEIT IST BEREITS AKTIV");
+            return false;
+          }
+          skillActions[id](u);
+          playSfx(id);
+          skillLeft[id]--;
+          selectedSkill = null;
+          showToast(
+            `${skillsMeta.find((x) => x[0] === id)?.[1] || id} ZUGEWIESEN`,
+          );
+          refreshUI();
+          return true;
+        }
+        function selectSkill(id) {
+          if ((skillLeft[id] || 0) <= 0) {
+            showToast("KEINE FÄHIGKEIT MEHR ÜBRIG");
+            return;
+          }
+          selectedSkill = selectedSkill === id ? null : id;
+          for (const [key, b] of Object.entries(skillButtons))
+            b.setAttribute("aria-pressed", String(selectedSkill === key));
+          if (selectedSkill) playSfx("select");
+        }
+        function removeAt(x, y, r = 0) {
+          if (!r) {
+            clearAt(x, y);
+            return;
+          }
+          for (let dy = -r; dy <= r; dy += T)
+            for (let dx = -r; dx <= r; dx += T)
+              if (dx * dx + dy * dy <= r * r) clearAt(x + dx, y + dy);
+        }
+        function explodeAt(x, y, r, floorY) {
+          const floorRow = Math.floor(floorY / T);
+          for (let gy = 0; gy < floorRow; gy++)
+            for (let gx = 0; gx < COLS; gx++) {
+              const dx = (gx + 0.5) * T - x,
+                dy = (gy + 0.5) * T - y;
+              if (dx * dx + dy * dy <= r * r)
+                clearAt((gx + 0.5) * T, (gy + 0.5) * T);
+            }
+        }
+        function addBrick(x, y) {
+          fillTerrain(x, y, 24, 12, 1);
+        }
+        function emit(x, y, color, n = 8) {
+          for (let i = 0; i < n; i++) {
+            const a = random(0, Math.PI * 2),
+              s = random(24, 125);
+            particles.push({
+              x,
+              y,
+              vx: Math.cos(a) * s,
+              vy: Math.sin(a) * s,
+              life: random(0.25, 0.65),
+              max: 0.65,
+              color,
+              size: random(1.5, 3.5),
+            });
+          }
+        }
+        function rescue(u) {
+          u.state = "saved";
+          saved++;
+          emit(u.x, u.y - 14, tint.accent, 10);
+          playSfx("rescue");
+          refreshUI();
+        }
+        function kill(u, why = "fall") {
+          if (u.state === "dead" || u.state === "saved") return;
+          u.state = "dead";
+          lost++;
+          emit(u.x, u.y - 8, why === "bomb" ? tint.danger : "#96a18a", 7);
+          if (why === "fall") playSfx("fall");
+          refreshUI();
+        }
+        // SIMULATION UND FÄHIGKEITEN
+        function updateActiveSkill(u, dt, speed) {
+          if (u.state === "dig") {
+            const bx = u.x,
+              by = u.y + 5;
+            removeAt(bx, by);
+            u.vy = 22;
+            u.fall += dt * 22;
+            if (!solid(u.x, u.y + 8)) {
+              u.y += 42 * dt;
+              if (u.y > H - 6) kill(u);
+              return true;
+            } else {
+              u.state = "walk";
+              u.fall = 0;
+            }
+          }
+          if (u.state === "bash") {
+            const fx = u.x + u.dir * 12,
+              fy = u.y - 23;
+            if (solid(fx, fy) || solid(fx, fy - 12) || solid(fx, fy + 12)) {
+              removeAt(fx, fy, 18);
+              u.x += u.dir * speed * dt;
+              u.y = groundAt(u.x, u.y, 20) ?? u.y;
+              if (Math.random() < 0.04) emit(fx, fy, tint.top, 2);
+              return true;
+            }
+          }
+          if (u.state === "mine") {
+            const fx = u.x + u.dir * 12,
+              fy = u.y - 13;
+            removeAt(fx, fy, 17);
+            u.x += u.dir * speed * 0.82 * dt;
+            u.y += speed * 0.42 * dt;
+            if (!solid(u.x, u.y + 3)) u.state = "fall";
+            if (Math.random() < 0.06) emit(fx, fy, tint.top, 2);
+            return true;
+          }
+          if (u.state === "build") {
+            u.buildClock = (u.buildClock || 0) + dt;
+            if (u.buildClock > 0.28 && u.buildLeft > 0) {
+              u.buildClock = 0;
+              const bx = u.x + u.dir * 24,
+                by = Math.floor(u.y / T) * T - T;
+              addBrick(bx, by);
+              u.x = bx;
+              u.y -= 12;
+              u.buildLeft--;
+              emit(bx, by, tint.accent, 2);
+              if (u.buildLeft === 0) {
+                addBrick(bx + 24, by);
+                u.state = "walk";
+                u.y += 2;
+              }
+            }
+            if (u.buildLeft <= 0) u.state = "walk";
+            return true;
+          }
+          return false;
+        }
+        function updateUnit(u, dt) {
+          if (u.state === "dead" || u.state === "saved") return;
+          u.anim += dt * 9;
+          if (u.bomb > 0) {
+            u.bomb -= dt;
+            if (u.bomb <= 0) {
+              explodeAt(u.x, u.y - 12, 50, u.y);
+              emit(u.x, u.y - 12, tint.danger, 24);
+              playSfx("bomb");
+              kill(u, "bomb");
+              return;
+            }
+          }
+          if (u.state === "block") return;
+          const speed = 42;
+          if (updateActiveSkill(u, dt, speed)) return;
+          const l = levels[levelIndex];
+          for (const hz of l.hazards) {
+            if (u.x >= hz.x && u.x <= hz.x + hz.w && u.y >= hz.y) {
+              kill(u, "fall");
+              return;
+            }
+          }
+          const block = nearbyBlock(u);
+          if (block && Math.abs(u.x - block.x) < 13) {
+            u.dir = block.x < u.x ? 1 : -1;
+          }
+          if (u.state === "fall") {
+            const prevY = u.y,
+              gravity = u.floater ? 85 : 390;
+            u.vy += gravity * dt;
+            u.y += u.vy * dt;
+            u.fall += u.vy * dt;
+            const land = surfaceBetween(u.x, prevY, u.y + 2);
+            if (land !== null) {
+              const trueFall = u.fall - Math.max(0, u.y - land);
+              if (trueFall > 128 && !u.floater) {
+                kill(u, "fall");
+                return;
+              }
+              u.y = land;
+              u.vy = 0;
+              u.fall = 0;
+              u.state = "walk";
+            } else if (u.y > H + 4) {
+              kill(u, "fall");
+              return;
+            }
+          } else {
+            const step = u.dir * speed * dt,
+              front = u.x + u.dir * 8,
+              head = u.y - 22,
+              nx = u.x + step,
+              floor = groundAt(nx + u.dir * 12, u.y, 28),
+              canStep = floor !== null && floor <= u.y + 30,
+              blocked = solid(front, head) || solid(front, u.y - 8);
+            if (canStep && (!blocked || floor < u.y - 3)) {
+              u.x = nx;
+              u.y = floor;
+            } else if (blocked) {
+              if (u.climber) {
+                u.state = "climb";
+                u.climbX = front;
+              } else {
+                u.dir *= -1;
+                u.x += u.dir * 2;
+              }
+            } else if (!solid(nx, u.y + 3)) {
+              u.x = nx;
+              u.state = "fall";
+              u.vy = 0;
+              u.fall = 0;
+            } else {
+              u.x = nx;
+            }
+          }
+          if (u.state === "climb") {
+            const wallX = u.climbX || u.x + u.dir * 8;
+            if (solid(wallX, u.y - 24)) {
+              u.y -= 75 * dt;
+              u.x += u.dir * 8 * dt;
+              if (u.y < 24) {
+                u.state = "fall";
+                u.vy = -40;
+              }
+            } else {
+              const top = groundAt(wallX, 0, H);
+              u.x = wallX + u.dir * 8;
+              if (top !== null) {
+                u.y = top;
+                u.state = "walk";
+                u.vy = 0;
+                u.fall = 0;
+              } else {
+                u.state = "fall";
+                u.vy = 0;
+                u.fall = 0;
+              }
+            }
+          }
+          if (u.y > H + 8) kill(u, "fall");
+          const ex = l.exit;
+          if (Math.abs(u.x - ex.x) < 17 && Math.abs(u.y - (ex.y ?? 480)) < 92)
+            rescue(u);
+        }
+        function update(dt) {
+          if (phase !== PHASE.RUNNING) return;
+          const l = levels[levelIndex];
+          const d = dt * speedMode;
+          elapsed += d;
+          clock += d;
+          spawnClock += d;
+          if (spawned < l.total && spawnClock >= l.interval) {
+            spawn();
+          }
+          if (l.time && elapsed >= l.time) {
+            endLevel(saved >= l.quota);
+            return;
+          }
+          for (const u of units) updateUnit(u, d);
+          for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.x += p.vx * d;
+            p.y += p.vy * d;
+            p.vx *= Math.pow(0.16, d);
+            p.vy = p.vy * 0.95 + 35 * d;
+            p.life -= d;
+            if (p.life <= 0) particles.splice(i, 1);
+          }
+          if (
+            spawned >= l.total &&
+            units.every((u) => u.state === "dead" || u.state === "saved")
+          ) {
+            endLevel(saved >= l.quota);
+            return;
+          }
+          if (shake > 0) shake = Math.max(0, shake - d * 18);
+          uiClock += dt;
+          if (uiClock >= 0.12) {
+            uiClock = 0;
+            refreshUI();
+          }
+        }
+        // RENDERING
+        function drawBackground() {
+          ctx.fillStyle = tint.sky;
+          ctx.fillRect(0, 0, W, H);
+          const world = levels[levelIndex].world;
+          for (let i = 0; i < 5; i++) {
+            const x = (i * 211 + 45) % W,
+              y = 48 + ((i * 71) % 180);
+            ctx.fillStyle =
+              world === "boot"
+                ? "#a7c478"
+                : world === "amiga"
+                  ? "#a6b9e4"
+                  : "#d8b16e";
+            ctx.globalAlpha = 0.42;
+            ctx.fillRect(x, y, 2, 2);
+            ctx.globalAlpha = 1;
+          }
+          ctx.fillStyle = tint.far;
+          ctx.beginPath();
+          ctx.moveTo(0, 350);
+          for (let x = 0; x <= W; x += 48)
+            ctx.lineTo(
+              x,
+              330 +
+                Math.sin(x * 0.012 + levelIndex) * 28 +
+                Math.sin(x * 0.026) * 12,
+            );
+          ctx.lineTo(W, H);
+          ctx.lineTo(0, H);
+          ctx.fill();
+          ctx.fillStyle = tint.near;
+          ctx.beginPath();
+          ctx.moveTo(0, 410);
+          for (let x = 0; x <= W; x += 32)
+            ctx.lineTo(x, 402 + Math.sin(x * 0.018 + levelIndex * 0.4) * 18);
+          ctx.lineTo(W, H);
+          ctx.lineTo(0, H);
+          ctx.fill();
+          // Distant machine silhouettes and small terminal lamps.
+          for (let i = 0; i < 7; i++) {
+            const x = i * 155 + 20,
+              y = 300 + (i % 3) * 18;
+            ctx.fillStyle = world === "amiga" ? "#30375b" : "#202b24";
+            ctx.fillRect(x, y, 42, 90);
+            ctx.fillRect(x + 6, y - 10, 30, 10);
+            ctx.fillStyle = tint.accent;
+            ctx.globalAlpha = 0.38;
+            ctx.fillRect(x + 11, y + 12, 4, 4);
+            ctx.fillRect(x + 24, y + 12, 4, 4);
+            ctx.globalAlpha = 1;
+          }
+        }
+        function drawTerrain() {
+          if (terrainDirty) {
+            const t = terrainCtx;
+            t.clearRect(0, 0, W, H);
+            for (let gy = 0; gy < ROWS; gy++)
+              for (let gx = 0; gx < COLS; gx++) {
+                if (!world[gy * COLS + gx]) continue;
+                const x = gx * T,
+                  y = gy * T,
+                  top = !solid(x, y - 1);
+                t.fillStyle = top ? tint.top : tint.dirt;
+                t.fillRect(x, y, T, T);
+                if (top) {
+                  t.fillStyle = tint.accent;
+                  t.globalAlpha = 0.54;
+                  t.fillRect(x, y, T, 2);
+                  t.globalAlpha = 1;
+                }
+                t.fillStyle = tint.detail;
+                const n = (gx * 37 + gy * 19 + levelIndex * 11) % 17;
+                if (n === 0) t.fillRect(x + 3, y + 5, 2, 2);
+                else if (n === 1) t.fillRect(x + 7, y + 8, 3, 2);
+              }
+            t.globalAlpha = 1;
+            terrainDirty = false;
+          }
+          ctx.drawImage(terrainCanvas, 0, 0);
+        }
+        function drawHazards() {
+          for (const h of levels[levelIndex].hazards) {
+            ctx.fillStyle = "#101b1a";
+            ctx.fillRect(h.x, h.y, h.w, H - h.y);
+            ctx.fillStyle = tint.water;
+            ctx.fillRect(h.x, h.y, h.w, H - h.y);
+            ctx.fillStyle = tint.waterHi;
+            for (let x = h.x; x < h.x + h.w; x += 18) {
+              const wave = Math.sin(clock * 2 + x * 0.05) * 2;
+              ctx.fillRect(x, h.y + wave, 12, 2);
+            }
+            ctx.fillStyle = "#d1eed4";
+            ctx.globalAlpha = 0.2;
+            ctx.fillRect(h.x, h.y + 5, h.w, 1);
+            ctx.globalAlpha = 1;
+          }
+        }
+        function drawPortal(x, y, exit = false) {
+          const c = exit ? tint.accent : "#a2c68a";
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.fillStyle = "#111914";
+          ctx.fillRect(-13, -30, 26, 32);
+          ctx.fillStyle = c;
+          ctx.fillRect(-10, -27, 20, 27);
+          ctx.fillStyle = "#202c22";
+          ctx.fillRect(-7, -23, 14, 23);
+          ctx.fillStyle = c;
+          ctx.globalAlpha = 0.35 + 0.2 * Math.sin(clock * 4);
+          ctx.fillRect(-5, -22, 10, 20);
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = "#e4edca";
+          ctx.fillRect(-13, -33, 26, 3);
+          ctx.fillStyle = "#5f7654";
+          ctx.fillRect(-16, 2, 32, 4);
+          if (exit) {
+            ctx.fillStyle = tint.accent;
+            ctx.fillRect(-17, -42, 34, 7);
+            ctx.fillStyle = "#142018";
+            ctx.font = "7px monospace";
+            ctx.textAlign = "center";
+            ctx.fillText("EXIT", 0, -36);
+          }
+          ctx.restore();
+        }
+        function drawUnit(u) {
+          if (u.state === "dead" || u.state === "saved") return;
+          const x = Math.round(u.x),
+            y = Math.round(u.y),
+            walk = u.state === "walk" || u.state === "fall",
+            step = Math.floor(u.anim) % 2;
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.scale(u.dir, 1);
+          if (u.state === "fall" && u.floater) {
+            ctx.fillStyle = "#d6dbbb";
+            ctx.fillRect(-7, -37, 14, 2);
+            ctx.fillRect(-10, -35, 20, 2);
+            ctx.fillRect(-8, -33, 16, 2);
+            ctx.strokeStyle = "#cad4b9";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(-7, -31);
+            ctx.lineTo(-3, -18);
+            ctx.moveTo(7, -31);
+            ctx.lineTo(3, -18);
+            ctx.stroke();
+          }
+          // Original tiny pixel folk: mop of hair, simple coat, expressive one-pixel face.
+          const hair = u.climber
+            ? "#f2cf7b"
+            : u.bomb > 0
+              ? "#e9a477"
+              : u.id % 4 === 0
+                ? "#e5a8ca"
+                : u.id % 4 === 1
+                  ? "#b6d979"
+                  : u.id % 4 === 2
+                    ? "#84c9d1"
+                    : "#e3cc77";
+          ctx.fillStyle = hair;
+          ctx.fillRect(-5, -28, 10, 3);
+          ctx.fillRect(-7, -25, 14, 5);
+          ctx.fillStyle = "#f0c89c";
+          ctx.fillRect(-5, -20, 10, 7);
+          ctx.fillStyle = "#171a15";
+          ctx.fillRect(2, -18, 2, 2);
+          ctx.fillStyle = u.id % 2 ? "#75aecd" : "#72b9a0";
+          ctx.fillRect(-6, -13, 12, 11);
+          ctx.fillStyle = "#d7e6bd";
+          ctx.fillRect(-7, -12, 2, 6);
+          ctx.fillRect(5, -12, 2, 6);
+          ctx.fillStyle = "#2a2c20";
+          if (walk) {
+            ctx.fillRect(-4, -2, 3, step ? 4 : 2);
+            ctx.fillRect(2, -2, 3, step ? 2 : 4);
+          } else {
+            ctx.fillRect(-4, -2, 3, 3);
+            ctx.fillRect(2, -2, 3, 3);
+          }
+          if (u.state === "block") {
+            ctx.fillStyle = tint.danger;
+            ctx.fillRect(-11, -36, 22, 3);
+            ctx.fillRect(-2, -42, 4, 6);
+          }
+          if (u.bomb > 0) {
+            ctx.fillStyle = tint.danger;
+            ctx.fillRect(-2, -34, 4, 3);
+            ctx.fillStyle = "#f4e598";
+            ctx.fillRect(-1, -39, 2, 3);
+          }
+          ctx.restore();
+          if (selectedSkill) {
+            ctx.strokeStyle = tint.accent;
+            ctx.globalAlpha = 0.42 + 0.22 * Math.sin(clock * 9);
+            ctx.strokeRect(x - 9, y - 44, 18, 47);
+            ctx.globalAlpha = 1;
+          }
+        }
+        function drawHUD() {
+          const l = levels[levelIndex],
+            ex = l.exit;
+          drawPortal(l.start.x, groundAt(l.start.x, 0, H) ?? 480, false);
+          drawPortal(ex.x, ex.y ?? 480, true);
+          for (const h of l.hazards) {
+            ctx.fillStyle = "#d9e9cb";
+            ctx.font = "8px monospace";
+            ctx.textAlign = "center";
+            ctx.fillText("BIT VOID", h.x + h.w / 2, h.y + 24);
+          }
+          ctx.textAlign = "left";
+          for (const u of units) drawUnit(u);
+          for (const p of particles) {
+            ctx.globalAlpha = Math.max(0, p.life / p.max);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(p.x, p.y, p.size, p.size);
+          }
+          ctx.globalAlpha = 1;
+          if (phase === PHASE.RUNNING && spawned < l.total) {
+            ctx.fillStyle = tint.label;
+            ctx.font = "9px monospace";
+            ctx.fillText(
+              `INCOMING: ${String(l.total - spawned).padStart(2, "0")}`,
+              22,
+              40,
+            );
+          }
+          if (selectedSkill) {
+            ctx.fillStyle = tint.accent;
+            ctx.font = "9px monospace";
+            ctx.textAlign = "right";
+            ctx.fillText(
+              `ASSIGN ${selectedSkill.toUpperCase()} → CLICK A PIXEL`,
+              W - 20,
+              40,
+            );
+            ctx.textAlign = "left";
+          }
+        }
+        function draw() {
+          ctx.save();
+          if (shake > 0.2)
+            ctx.translate(random(-shake, shake), random(-shake, shake));
+          drawBackground();
+          drawHazards();
+          drawTerrain();
+          drawHUD();
+          ctx.restore();
+        }
+        function frame(now) {
+          const dt = Math.min(
+            0.04,
+            Math.max(0, (now - (lastFrame || now)) / 1000),
+          );
+          lastFrame = now;
+          update(dt);
+          draw();
+          requestAnimationFrame(frame);
+        }
+        function canvasPoint(e) {
+          const r = canvas.getBoundingClientRect();
+          return {
+            x: ((e.clientX - r.left) / r.width) * W,
+            y: ((e.clientY - r.top) / r.height) * H,
+          };
+        }
+        // EINGABEN UND BEDIENOBERFLÄCHE
+        canvas.addEventListener("pointerdown", (e) => {
+          if (e.isTrusted) canvas.setPointerCapture?.(e.pointerId);
+          const p = canvasPoint(e);
+          if (phase !== PHASE.RUNNING) return;
+          if (selectedSkill) {
+            const u = findNearest(p.x, p.y);
+            if (u) assignSkill(u, selectedSkill);
+            else showToast("KLICKE DIREKT AUF EINEN PIXELMARSCHER");
+          } else {
+            const u = findNearest(p.x, p.y);
+            if (u)
+              showToast(
+                `PIXELMARSCHER #${String(u.id + 1).padStart(2, "0")} · ${u.state.toUpperCase()}`,
+              );
+          }
+        });
+        for (const [id, b] of Object.entries(skillButtons))
+          b.addEventListener("click", () => selectSkill(id));
+        $("overlayButton").addEventListener("click", () => {
+          if (phase === PHASE.READY || phase === PHASE.PAUSED) start();
+          else if (phase === PHASE.WON || phase === PHASE.LOST)
+            loadLevel(levelIndex);
+        });
+        UI.start.addEventListener("click", () => {
+          if (phase === PHASE.WON || phase === PHASE.LOST)
+            loadLevel(levelIndex);
+          else if (phase === PHASE.PAUSED) pause();
+          else start();
+        });
+        UI.pause.addEventListener("click", () => {
+          if (phase === PHASE.RUNNING || phase === PHASE.PAUSED) pause();
+        });
+        UI.restart.addEventListener("click", () => {
+          loadLevel(levelIndex);
+          showToast("LEVEL NEU GELADEN");
+        });
+        UI.next.addEventListener("click", () => {
+          if (
+            levelIndex < levels.length - 1 &&
+            progress.unlocked > levelIndex + 1
+          )
+            loadLevel(levelIndex + 1);
+        });
+        UI.speed.addEventListener("click", () => {
+          speedMode = speedMode === 1 ? 2 : speedMode === 2 ? 4 : 1;
+          UI.speed.textContent = `${speedMode}× TEMPO`;
+          UI.speed.classList.toggle("active", speedMode > 1);
+          showToast(`SPIELTEMPO ${speedMode}×`);
+        });
+        UI.sound.addEventListener("click", () => {
+          soundOn = !soundOn;
+          UI.sound.setAttribute("aria-pressed", String(soundOn));
+          UI.sound.textContent = soundOn ? "♪" : "×";
+          if (soundOn) unlockAudio();
+          showToast(soundOn ? "SOUND AN" : "SOUND AUS");
+        });
+        UI.music.addEventListener("click", () => {
+          musicOn = !musicOn;
+          UI.music.setAttribute("aria-pressed", String(musicOn));
+          UI.music.textContent = musicOn ? "♫" : "—";
+          if (musicOn) unlockAudio();
+          else stopMusic();
+          showToast(musicOn ? "MUSIK AN" : "MUSIK AUS");
+        });
+        $("bootEgg").addEventListener("click", () => {
+          bootClicks++;
+          clearTimeout(bootClickTimer);
+          bootClickTimer = setTimeout(() => (bootClicks = 0), 1800);
+          if (bootClicks >= 5) {
+            bootClicks = 0;
+            showToast('COMMODORE BASIC V2.0 READY · LOAD"*",8,1');
+            playSfx("start");
+          }
+        });
+        UI.levelSelect.addEventListener("change", () =>
+          loadLevel(Number(UI.levelSelect.value)),
+        );
+        window.addEventListener("keydown", (e) => {
+          if (["Space", "ArrowUp", "ArrowDown"].includes(e.code))
+            e.preventDefault();
+          if (e.code === "Space") {
+            if (phase === PHASE.RUNNING || phase === PHASE.PAUSED) pause();
+            else if (phase === PHASE.READY) start();
+          }
+          if (e.code === "KeyR") loadLevel(levelIndex);
+          if (
+            e.code === "KeyN" &&
+            phase === PHASE.WON &&
+            levelIndex < levels.length - 1
+          )
+            loadLevel(levelIndex + 1);
+          let trigger42 = false;
+          if (e.key === "4" || e.key === "2") {
+            secretDigits = (secretDigits + e.key).slice(-2);
+            if (secretDigits === "42") {
+              secretDigits = "";
+              trigger42 = true;
+            }
+          } else secretDigits = "";
+          const n = Number(e.key);
+          if (n >= 1 && n <= 8) selectSkill(skillsMeta[n - 1][0]);
+          if (trigger42) {
+            showToast("42. DIE FRAGE LIEGT AUF KASSETTE.");
+            emit(W / 2, H / 2, tint.accent, 18);
+          }
+          if (e.code === "BracketRight") UI.speed.click();
+        });
+        window.addEventListener("blur", () => {
+          if (phase === PHASE.RUNNING) pause();
+        });
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden && phase === PHASE.RUNNING) pause();
+        });
+        $("restartBtn").title = "Level neu starten";
+        initLevelSelector();
+        makeWorld();
+        showStorageStatus();
+        requestAnimationFrame(frame);
+      })();
+    </script>
+  </body>
+</html>
