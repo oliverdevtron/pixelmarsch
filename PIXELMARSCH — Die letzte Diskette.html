@@ -770,6 +770,9 @@
               Ⅱ PAUSE</button
             ><button class="btn" id="speedBtn" title="Spielgeschwindigkeit">
               1× TEMPO</button
+            ><button class="btn" id="releaseBtn" title="Ausgabe der Pixelmarschierer beschleunigen">1× AUSGABE</button
+            ><button class="btn" id="volumeBtn" title="Gesamtlautstärke ändern" aria-label="Gesamtlautstärke ändern">100% VOL</button
+            ><button class="btn" id="hintBtn" title="Levelhinweis erneut anzeigen">? TIPP</button
             ><button
               class="btn icon"
               id="soundBtn"
@@ -1242,6 +1245,9 @@
           start: $("startBtn"),
           pause: $("pauseBtn"),
           speed: $("speedBtn"),
+          release: $("releaseBtn"),
+          volume: $("volumeBtn"),
+          hint: $("hintBtn"),
           sound: $("soundBtn"),
           music: $("musicBtn"),
           restart: $("restartBtn"),
@@ -1272,6 +1278,8 @@
           spawnClock = 0,
           uiClock = 0,
           speedMode = 1,
+          releaseMode = 1,
+          volumeLevel = 1,
           soundOn = true,
           musicOn = true,
           audio = null,
@@ -1352,13 +1360,13 @@
             return false;
           }
         }
-        function showToast(text) {
+        function showToast(text, duration = 1450) {
           UI.toast.textContent = text;
           UI.toast.classList.add("show");
           clearTimeout(toastTimer);
           toastTimer = setTimeout(
             () => UI.toast.classList.remove("show"),
-            1450,
+            duration,
           );
         }
         function setOverlay(show, kicker, title, text, button, sub) {
@@ -1398,7 +1406,8 @@
             g = audio.createGain();
           o.type = wave;
           o.frequency.setValueAtTime(freq, t);
-          g.gain.setValueAtTime(vol, t);
+          g.gain.setValueAtTime(0, t);
+          g.gain.linearRampToValueAtTime(vol * volumeLevel, t + Math.min(0.008, duration / 4));
           g.gain.exponentialRampToValueAtTime(0.0001, t + duration);
           o.connect(g);
           g.connect(audio.destination);
@@ -1580,6 +1589,8 @@
           setPhase(PHASE.READY);
           selectedSkill = null;
           speedMode = 1;
+          releaseMode = 1;
+          UI.release.textContent = "1× AUSGABE";
           shake = 0;
           refreshUI();
           setOverlay(
@@ -1781,6 +1792,8 @@
                 ? "LETZTE MISSION ABGESCHLOSSEN"
                 : "NÄCHSTES LEVEL UNTEN RECHTS FREIGESCHALTET",
             );
+            if (saved === levels[levelIndex].total)
+              UI.ovText.innerHTML += `<br><br><span style="color:${tint.accent}">★ ALLE GERETTET · EHRENURKUNDE FÜR VORBILDLICHE PIXELPFLEGE</span>`;
             UI.start.textContent = "↻ NOCH EINMAL";
             UI.next.disabled = levelIndex >= levels.length - 1;
             showToast(
@@ -2140,13 +2153,19 @@
             rescue(u);
         }
         function update(dt) {
+          // Substeps keep collision and release timing stable at high speed.
+          const steps = speedMode;
+          for (let i = 0; i < steps && phase === PHASE.RUNNING; i++)
+            updateStep(dt / steps);
+        }
+        function updateStep(dt) {
           if (phase !== PHASE.RUNNING) return;
           const l = levels[levelIndex];
           const d = dt * speedMode;
           elapsed += d;
           clock += d;
           spawnClock += d;
-          if (spawned < l.total && spawnClock >= l.interval) {
+          if (spawned < l.total && spawnClock >= l.interval / releaseMode) {
             spawn();
           }
           if (l.time && elapsed >= l.time) {
@@ -2493,6 +2512,23 @@
           UI.speed.textContent = `${speedMode}× TEMPO`;
           UI.speed.classList.toggle("active", speedMode > 1);
           showToast(`SPIELTEMPO ${speedMode}×`);
+        });
+        UI.release.addEventListener("click", () => {
+          releaseMode = releaseMode === 1 ? 2 : releaseMode === 2 ? 4 : 1;
+          UI.release.textContent = `${releaseMode}× AUSGABE`;
+          showToast(`PIXELAUSGABE ${releaseMode}×`);
+        });
+        UI.volume.addEventListener("click", () => {
+          volumeLevel = volumeLevel === 1 ? 0.7 : volumeLevel === 0.7 ? 0.4 : 1;
+          UI.volume.textContent = `${Math.round(volumeLevel * 100)}% VOL`;
+          showToast(`LAUTSTÄRKE ${Math.round(volumeLevel * 100)}%`);
+          playSfx("select");
+        });
+        UI.hint.addEventListener("click", (event) => {
+          if (event.shiftKey) {
+            showToast("AMT FÜR ALBERNE LAUFWEGE: IHR ANTRAG AUF EINEN KÜRZEREN UMWEG WURDE WEITERGELEITET.", 6000);
+            playSfx("select");
+          } else showToast(levels[levelIndex].hint, 5000);
         });
         UI.sound.addEventListener("click", () => {
           soundOn = !soundOn;

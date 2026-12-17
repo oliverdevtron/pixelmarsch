@@ -27,8 +27,10 @@ Das Spiel selbst braucht **keine Installation, keinen Server und keine Internetv
 |:--|:--|
 | 🗺️ **15 Missionen** | Drei Kapitel: Bootsektor, Kristallhöhlen und VGA-Ruinen. |
 | 🧰 **8 Fähigkeiten** | Stopper, Bauer, Basher, Miner, Buddler, Kletterer, Fallschirm und Bomber. |
-| 🎵 **Chiptune & Effekte** | Prozedural erzeugtes Audio; Musik und Effekte getrennt schaltbar. |
+| 🎵 **Chiptune & Effekte** | Prozedural erzeugtes Audio mit sanftem Toneinsatz, getrennten Schaltern und dreistufiger Gesamtlautstärke. |
 | ⏩ **Tempo** | Normal, doppelt oder vierfach — falls das Diskettenlaufwerk nicht warten möchte. |
+| 🚪 **Pixelausgabe** | Die Ausgabe neuer Marschierer unabhängig vom Spieltempo beschleunigen. |
+| 💡 **Missionstipps** | Den Levelhinweis jederzeit erneut anzeigen; perfekte Rettungen erhalten eine kleine Auszeichnung. |
 | 💾 **Fortschritt** | Levels werden freigeschaltet und lokal gespeichert, soweit verfügbar. |
 | 🥚 **Überraschungen** | Ein paar kleine Retro-Geheimnisse. Die zuständige Behörde schweigt. |
 
@@ -42,6 +44,9 @@ Das Spiel selbst braucht **keine Installation, keinen Server und keine Internetv
 | Level neu starten | **R** oder Neustart-Schaltfläche |
 | Nächstes Level | **N** nach einem Erfolg oder die entsprechende Schaltfläche |
 | Tempo wechseln | Tempo-Schaltfläche |
+| Pixelausgabe beschleunigen | **AUSGABE**: 1×, 2× oder 4× |
+| Lautstärke | **VOL**: 100 %, 70 % oder 40 %; Musik und Effekte bleiben separat schaltbar |
+| Levelhinweis erneut anzeigen | **? TIPP** |
 
 > **Tipp:** Die Fähigkeiten sind begrenzt. Ein guter Bauer hilft nicht nur sich selbst, sondern auch den Nachzüglern.
 
