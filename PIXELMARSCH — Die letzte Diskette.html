@@ -662,6 +662,32 @@
         .screen-label {
           font-size: 7px;
         }
+        /* Schmale Bildschirme: Der Hinweistext passt sonst nicht auf das kleine Spielfeld */
+        .overlay {
+          overflow: auto;
+        }
+        .overlay-card {
+          padding: 8px 10px;
+        }
+        .overlay-kicker {
+          margin-bottom: 5px;
+          font-size: 8px;
+        }
+        .overlay h1 {
+          font-size: 17px;
+        }
+        .overlay p {
+          margin: 6px auto 8px;
+          font-size: 9px;
+          line-height: 1.45;
+        }
+        .overlay button {
+          height: 30px;
+          padding: 0 14px;
+        }
+        .overlay-sub {
+          display: none;
+        }
       }
       @media (prefers-reduced-motion: reduce) {
         *,
