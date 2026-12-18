@@ -66,6 +66,12 @@ Die Tests simulieren DOM, Audio und `localStorage` in einer isolierten Node-VM. 
 
 Spielbare Fassung mit laufender Weiterentwicklung. Die automatisierten Regressionstests sind vorhanden; ein erneuter vollständiger Browser-Durchlauf aller 15 Missionen steht noch aus. Fehlerberichte und konstruktive Ideen sind willkommen.
 
+## Lizenz
+
+Der Quelltext steht unter der [MIT-Lizenz](LICENSE). Du darfst ihn frei nutzen, verändern und weitergeben, solange der Lizenzhinweis erhalten bleibt.
+
+Spielen kannst du Pixelmarsch auch direkt im Browser, in der Spielhalle auf [oliverwissmann.de](https://oliverwissmann.de/spielhalle/pixelmarsch/).
+
 ## Eine kleine Verbeugung
 
 Ein Herzensprojekt für die Ära von C64, Amiga und frühen PCs, in gemeinsamer Arbeit mit lokalen und cloudbasierten KI-Modellen entstanden. Eigenständiges Fanprojekt, nicht offiziell mit den Rechteinhabern von *Lemmings* verbunden. Genannte Produkt- und Spielnamen gehören ihren jeweiligen Rechteinhabern.
